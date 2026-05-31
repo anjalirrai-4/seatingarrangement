@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Seat Lookup - Exam Seating</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="toast-container"></div>
+  
+  <div class="auth-container">
+    <div class="glass-card" style="width: 100%; max-width: 600px;">
+      <h2 class="text-center">Student Seat Lookup</h2>
+      
+      <form id="searchForm" style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <input type="text" id="usn" placeholder="Enter USN (e.g., 1MS21CS001)" required style="margin: 0;">
+        <button type="submit" style="width: 120px; margin: 0;">Search</button>
+      </form>
+
+      <div id="resultContainer" style="display: none; background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px;">
+        <h3 id="resName" style="color: var(--accent-teal); margin-bottom: 5px;"></h3>
+        <p id="resDetails" style="color: var(--text-secondary); font-size: 0.9em; margin-bottom: 20px;"></p>
+        
+        <div id="examsList"></div>
+      </div>
+
+      <div class="links" style="margin-top: 30px;">
+        <a href="index.html">&larr; Back to Teacher Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>

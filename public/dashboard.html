@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard - Exam Seating</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="toast-container"></div>
+
+  <div class="dashboard">
+    <nav class="sidebar">
+      <ul>
+        <li class="active" data-target="upload-section">Upload Students</li>
+        <li data-target="exams-section">Manage Exams</li>
+        <li data-target="classrooms-section">Manage Classrooms</li>
+        <li data-target="generate-section">Generate Seating</li>
+        <li data-target="view-section">View & Export</li>
+        <li id="logoutBtn" style="color: var(--accent-red); margin-top: auto;">Log Out</li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <!-- Upload Students Section -->
+      <section id="upload-section" class="section active glass-card">
+        <h2>Upload Student Data</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">Upload multiple Excel files containing student data. Duplicates will be resolved by USN.</p>
+        
+        <div class="upload-zone" id="dropZone">
+          <h3>Drag & Drop Excel files here</h3>
+          <p>or click to browse</p>
+          <input type="file" id="fileInput" multiple accept=".xlsx, .xls" style="display: none;">
+        </div>
+        
+        <div id="fileList" style="margin-top: 15px; font-size: 0.9em; color: var(--text-secondary);"></div>
+        <button id="uploadBtn" style="margin-top: 20px; display: none;">Upload Files</button>
+      </section>
+
+      <!-- Manage Exams Section -->
+      <section id="exams-section" class="section glass-card">
+        <h2>Manage Exams</h2>
+        
+        <div style="display: flex; gap: 20px; margin-top: 20px;">
+          <!-- Manual Entry Form -->
+          <div style="flex: 1; padding-right: 20px; border-right: 1px solid var(--border-color);">
+            <h3 style="margin-bottom: 10px;">Option 1: Add Manually</h3>
+            <form id="examForm">
+              <input type="text" id="examSubject" placeholder="Subject Name" required>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <input type="number" id="examSemester" placeholder="Semester (1-8)" min="1" max="8" required>
+                <input type="text" id="examBranch" placeholder="Branch (e.g., CSE)" required>
+                <input type="date" id="examDate" title="Exam Date" required>
+                <input type="time" id="examTime" title="Exam Time" required>
+              </div>
+              <button type="submit" style="margin-top: 10px;">Create Exam</button>
+            </form>
+          </div>
+          
+          <!-- Excel Upload -->
+          <div style="flex: 1;">
+            <h3 style="margin-bottom: 10px;">Option 2: Upload Excel File</h3>
+            <p style="font-size: 0.85em; color: var(--text-secondary); margin-bottom: 15px;">
+              File should contain columns: Subject, Sem, Branch, Date, Time (optional).
+            </p>
+            <div class="upload-zone" id="examDropZone" style="padding: 20px;">
+              <h4>Click to select Exam Excel</h4>
+              <input type="file" id="examFileInput" accept=".xlsx, .xls" style="display: none;">
+            </div>
+            <div id="examFileName" style="margin-top: 10px; font-size: 0.9em; color: var(--accent-teal);"></div>
+            <button id="uploadExamBtn" style="margin-top: 15px; display: none;">Upload Exams</button>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+          <h3>Existing Exams</h3>
+          <button id="deleteAllExamsBtn" class="danger" style="padding: 6px 12px; font-size: 0.9em; cursor: pointer;">Delete All Exams</button>
+        </div>
+        <table id="examsTable">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Semester</th>
+              <th>Branch</th>
+              <th>Date/Time</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- Manage Classrooms Section -->
+      <section id="classrooms-section" class="section glass-card">
+        <h2>Manage Classrooms</h2>
+        <form id="classroomForm" style="margin-top: 20px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div>
+              <label style="font-size: 0.85em; color: var(--text-secondary);">Room Identification</label>
+              <input type="text" id="roomNumber" placeholder="Room Number (e.g., 101)" required>
+            </div>
+            <div>
+              <label style="font-size: 0.85em; color: var(--text-secondary);">Seats per Bench</label>
+              <select id="seatsPerBench" required>
+                <option value="">Select Seats per Bench</option>
+                <option value="2">2 Seats (Left, Right)</option>
+                <option value="3">3 Seats (Left, Middle, Right)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 0.85em; color: var(--text-secondary);">Number of Rows (Front to Back)</label>
+              <input type="number" id="rowsCount" placeholder="e.g., 5" required>
+            </div>
+            <div>
+              <label style="font-size: 0.85em; color: var(--text-secondary);">Number of Columns (Benches Left to Right)</label>
+              <input type="number" id="columnsCount" placeholder="e.g., 4" required>
+            </div>
+          </div>
+          <button type="submit" style="margin-top: 15px;">Add Classroom</button>
+        </form>
+        <h3 style="margin-top: 30px;">Existing Classrooms</h3>
+        <table id="classroomsTable">
+          <thead>
+            <tr>
+              <th>Room</th>
+              <th>Layout (Rows x Cols)</th>
+              <th>Seats/Bench</th>
+              <th>Total Capacity</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- Generate Seating Section -->
+      <section id="generate-section" class="section glass-card">
+        <h2>Generate Seating Allocation</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">Select exams to allocate simultaneously (algorithm will interleave students to avoid adjacency conflicts).</p>
+        
+        <form id="generateForm">
+          <h3>1. Select Exams</h3>
+          <div id="examCheckboxes" style="margin: 15px 0; max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;"></div>
+          
+          <h3>2. Select Classrooms</h3>
+          <div id="classroomCheckboxes" style="margin: 15px 0; max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;"></div>
+          
+          <button type="submit" id="generateBtn">Generate Seating</button>
+        </form>
+      </section>
+
+      <!-- View & Export Section -->
+      <section id="view-section" class="section glass-card">
+        <h2>View & Export Seating</h2>
+        <div style="margin-top: 20px;">
+          <select id="viewExamSelect">
+            <option value="">Select an Exam to view layout</option>
+          </select>
+          <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button id="viewTableBtn" style="background: var(--bg-card); border: 1px solid var(--accent-blue);">Table View</button>
+            <button id="exportExcelBtn" class="danger">Export Excel</button>
+          </div>
+        </div>
+
+        <div id="seatingDisplay" style="margin-top: 30px;">
+          <p style="color: var(--text-secondary); text-align: center;">Select an exam to view its seating arrangement.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
